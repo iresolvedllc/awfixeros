@@ -32,16 +32,6 @@
   # Toolchains live in programming.nix. Scanners and packet tools live in hacking.nix.
   # Tor, Mullvad, and the privacy browsers live in privacy.nix (installed, not enabled).
   environment.systemPackages = with pkgs; [
-    vesktop
-    brave
-    chromium
-    ungoogled-chromium
-    chromedriver
-    google-chrome
-    firefox
-    firefox-esr
-    librewolf
-    floorp-bin
     signal-desktop
     telegram-desktop
     ffmpeg
@@ -53,7 +43,6 @@
     goaccess
     ghostty
     foot
-    obsidian
     zed-editor
     fd
     ghorg
