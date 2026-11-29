@@ -83,7 +83,7 @@
       free = "free -h";
       nrs = "clean && sudo nixos-rebuild switch --flake '/home/awfixer/awfixeros#laptop' --fallback --verbose --no-reexec && sudo systemctl restart home-manager-awfixer.service";
       hm-act = "sudo systemctl restart home-manager-awfixer.service";
-      nfu = "nix flake update nixpkgs home-manager sops-nix nix-flatpak open-design";
+      nfu = "nix flake update nixpkgs home-manager sops-nix nix-flatpak mangowm";
       astro = "bun astro";
       ga = "git add";
       gc = "git commit -m";

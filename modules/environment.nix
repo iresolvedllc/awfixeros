@@ -33,6 +33,15 @@
   # Tor, Mullvad, and the privacy browsers live in privacy.nix (installed, not enabled).
   environment.systemPackages = with pkgs; [
     vesktop
+    brave
+    chromium
+    ungoogled-chromium
+    chromedriver
+    google-chrome
+    firefox
+    firefox-esr
+    librewolf
+    floorp-bin
     signal-desktop
     telegram-desktop
     ffmpeg

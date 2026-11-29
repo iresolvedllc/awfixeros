@@ -21,7 +21,7 @@ The script finds every `packages/<name>/default.nix` and every `flake.nix`. It m
 
 An apt pin is a comment `# update: apt <Packages URL>` above `version`. The index stanza is `Package: 1password` unless the comment adds a second word (`# update: apt <url> <package>`). A `~` in the Debian version is written as `-` so it matches the upstream tarball name. `packages/1password` tracks the Linux beta channel this way, including the bundled `1password-mcp`.
 
-A pin stays where it is when a comment above it says `# update: skip`, when a flake URL contains a 40-character commit, or when the input tracks a branch. Branch inputs such as `nixpkgs` move only with `scripts/update-pins.py --inputs`. `mangowm` is marked skip because the compositor in use is the local patch in `packages/mango`.
+A pin stays where it is when a comment above it says `# update: skip`, when a flake URL contains a 40-character commit, or when the input tracks a branch. Branch inputs such as `nixpkgs` move with the `nfu` alias, or with `scripts/update-pins.py --inputs`. `mangowm` is marked skip for this script because the compositor in use is the local patch in `packages/mango`; `nfu` still moves that lock. A `# update: skip` in the first 20 lines of a `flake.nix` freezes that whole flake, so the mangowm skip sits below that window.
 
 `scripts/update-pins.py --check` prints the plan and does not write or build.
 
@@ -43,8 +43,7 @@ A pin stays where it is when a comment above it says `# update: skip`, when a fl
 - **nixpkgs** — `nixos-unstable`, with `allowUnfree`
 - **home-manager**, **sops-nix** — follow nixpkgs
 - **nix-flatpak** — `v0.8.0` (Cohesion on Flathub, Orion GTK beta on its own remote)
-- **open-design** — pinned commit. Upstream removed `flake.nix`, so this input is not floating. It still exports the daemon and static web packages
-- **mangowm** — NixOS and Home Manager modules. The running compositor is the local fork in `packages/mango`, not this input's package
+- **mangowm** — NixOS and Home Manager modules. The running compositor is the local fork in `packages/mango`, not this input's package. `nfu` moves this lock; `update-pins.py` leaves it alone because of `# update: skip`
 
 ## System modules (`modules/`)
 
@@ -54,7 +53,7 @@ Also imported: Mango, Flatpak, firewall, systemd tweaks, 1Password, Chromium, Ni
 
 ## Home Manager (`home-manager/`)
 
-User-level apps and settings: Mango, Ghostty, Helium, Cursor, T3 Code, Kraken Desktop, Gloomberb, OpenWork, Freebuff, Spotifast, Penguin Mail, Grok Bot, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
+User-level apps and settings: Mango, Ghostty, Helium, Cursor, Kraken Desktop, Gloomberb, Spotifast, Penguin Mail, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
 
 ## Exported packages
 
@@ -69,17 +68,11 @@ nix build .#kraken-desktop
 | `helium-browser` | Helium browser |
 | `helium-devtools` | Python MCP server for debugging Helium (`packages/helium-devtools`, pytest suite included) |
 | `gloomberb` | [Gloomberb](https://github.com/gloom-sh/gloomberb) binary wrapper |
-| `openwork` | OpenWork desktop client (Electron) |
 | `kraken-desktop` | Kraken Desktop |
-| `freebuff-desktop` | Freebuff Desktop |
 | `spotifast` | Spotifast native Spotify client |
 | `penguin-mail` | Penguin Mail (GTK4 / WebKitGTK) |
-| `vela-cli` | Vela CLI |
-| `t3-code` | T3 Code editor |
-| `grok-bot` | Grok Bot |
 | `omnidiff` | Content-aware diff, used as `git diff` |
 | `onepassword-beta` | 1Password Linux beta, including `1password-mcp` |
-| `open-design-daemon` / `open-design-web` | From the pinned open-design flake input |
 | `playwright-test`, `playwright-browsers`, `playwright-driver`, `prisma`, `prisma-engines` | System Playwright/Prisma binaries reused outside the OS config |
 
 ### Dev shell

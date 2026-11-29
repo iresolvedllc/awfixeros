@@ -1,6 +1,10 @@
 {
   description = "NixOS configuration with Mango";
 
+  # Branch inputs move with `nfu`. Tag inputs such as nix-flatpak move with
+  # scripts/update-pins.py. The mangowm marker stays on that input alone.
+  # The same marker in the first 20 lines would freeze this whole flake.
+  #
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
@@ -12,13 +16,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
-    # Daemon + static web packages, not the Electron desktop (no Linux release).
-    # Pinned: upstream removed flake.nix in 49cc51058fd7
-    # (chore(nix): retire official Nix distribution, #7644). HEAD is not a flake.
-    open-design = {
-      url = "github:nexu-io/open-design/db9ebb7ba84d81dffdd21de248cbcd992c791836";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Mango Wayland compositor (dwl-based). Provides nixosModules.mango and
     # hmModules.mango — https://mangowm.github.io/docs/installation#nixos
     # update: skip
@@ -36,7 +33,6 @@
       home-manager,
       sops-nix,
       nix-flatpak,
-      open-design,
       mangowm,
       ...
     }:
@@ -127,20 +123,13 @@
           helium-browser = pkgs.callPackage ./packages/helium { };
           helium-devtools = pkgs.callPackage ./packages/helium-devtools { };
           gloomberb = pkgs.callPackage ./packages/gloomberb { };
-          openwork = pkgs.callPackage ./packages/openwork { };
           kraken-desktop = pkgs.callPackage ./packages/kraken { };
-          freebuff-desktop = pkgs.callPackage ./packages/freebuff-desktop { };
-          vela-cli = pkgs.callPackage ./packages/vela { };
-          t3-code = pkgs.callPackage ./packages/t3-code { };
-          grok-bot = pkgs.callPackage ./packages/grok-bot { };
           spotifast = pkgs.callPackage ./packages/spotifast { };
           penguin-mail = pkgs.callPackage ./packages/penguin-mail { };
           omnidiff = pkgs.callPackage ./packages/omnidiff { };
           onepassword-beta = pkgs.callPackage ./packages/1password {
             _1password-gui = pkgs._1password-gui;
           };
-          open-design-daemon = open-design.packages.${system}.daemon;
-          open-design-web = open-design.packages.${system}.web;
 
           # Playwright / Prisma system binaries (for reuse outside the OS config)
           playwright-test = pkgs.playwright-test;

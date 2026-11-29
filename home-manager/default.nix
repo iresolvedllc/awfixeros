@@ -14,10 +14,6 @@
       # OAuth / deep links for Kraken Desktop (see bundled README).
       "x-scheme-handler/kraken" = [ "kraken.desktop" ];
 
-      # T3 Code OAuth login callbacks (see packages/t3-code).
-      "x-scheme-handler/t3code" = [ "t3code-url-handler.desktop" ];
-      "x-scheme-handler/t3code-dev" = [ "t3code-url-handler.desktop" ];
-
       # MS Office formats → OnlyOffice (better fidelity); LibreOffice remains installed
       "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
         "onlyoffice-desktopeditors.desktop"
@@ -51,12 +47,8 @@
     ./bun.nix
     ./grok-shebangs.nix
     ./gloomberb.nix
-    ./openwork.nix
     ./kraken.nix
     ./cursor.nix
-    ./t3-code.nix
-    ./freebuff.nix
-    ./grok-bot.nix
     ./spotifast.nix
     ./penguin-mail.nix
     ./ghostty.nix

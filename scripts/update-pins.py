@@ -1018,7 +1018,7 @@ def self_test() -> None:
         url = "github:mangowm/mango";
       };
       pinned = {
-        url = "github:nexu-io/open-design/db9ebb7ba84d81dffdd21de248cbcd992c791836";
+        url = "github:example/pinned-repo/0123456789abcdef0123456789abcdef01234567";
       };
       nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
     };
