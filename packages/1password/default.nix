@@ -26,10 +26,10 @@ in
     description = "1Password Linux beta (desktop app and 1password-mcp)";
   };
 
-  # nixpkgs patchelfs 1password, BrowserSupport, and op-ssh-sign, not
-  # 1password-mcp. Copy the interpreter and rpath from the main binary.
-  # glibc sonames live next to the dynamic linker, not on the rpath, and
-  # libgcc_s may be in lib/ while the nixpkgs rpath still says lib64.
+  # The symlink can be made as soon as the tarball is copied. The
+  # interpreter copy cannot: nixpkgs autoPatchelfHook runs in postFixup,
+  # after postInstall. Until then the binary's interpreter is still
+  # /lib64/ld-linux-x86-64.so.2, and libdl.so.2 is not on that path.
   postInstall = (old.postInstall or "") + ''
     app=$out/share/1password/1password
     mcp=$out/share/1password/1password-mcp
@@ -37,10 +37,20 @@ in
       echo "1password beta tarball is missing 1password or 1password-mcp" >&2
       exit 1
     fi
+    ln -s "$mcp" $out/bin/1password-mcp
+  '';
+
+  # autoPatchelf drops glibc sonames from the rpath; they resolve next to
+  # the dynamic linker. libgcc_s may live in lib/ while a copied rpath
+  # still says lib64. Copy the main binary's interpreter and rpath onto
+  # 1password-mcp, which the hook may have given a narrower rpath.
+  doInstallCheck = true;
+  installCheckPhase = ''
+    app=$out/share/1password/1password
+    mcp=$out/share/1password/1password-mcp
     interp=$(patchelf --print-interpreter "$app")
     rpath=$(patchelf --print-rpath "$app")
     patchelf --set-interpreter "$interp" --set-rpath "$rpath" "$mcp"
-    ln -s "$mcp" $out/bin/1password-mcp
 
     check_needed() {
       elf="$1"
@@ -69,6 +79,8 @@ in
         IFS=$old_ifs
         if [ "$found" -ne 1 ]; then
           echo "1password: $elf needs $soname and it is not on the rpath" >&2
+          echo "interpreter dir: $interp_dir" >&2
+          echo "rpath: $elf_rpath" >&2
           exit 1
         fi
       done

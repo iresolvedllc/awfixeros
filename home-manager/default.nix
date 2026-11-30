@@ -48,7 +48,6 @@
     ./grok-shebangs.nix
     ./gloomberb.nix
     ./kraken.nix
-    ./cursor.nix
     ./spotifast.nix
     ./penguin-mail.nix
     ./ghostty.nix
