@@ -6,6 +6,8 @@
       helium-browser = final.callPackage ../packages/helium { };
       helium-devtools = final.callPackage ../packages/helium-devtools { };
       gloomberb = final.callPackage ../packages/gloomberb { };
+      grok-build-desktop = final.callPackage ../packages/grok-build-desktop { };
+      grok-bot = final.callPackage ../packages/grok-bot { };
       kraken-desktop = final.callPackage ../packages/kraken { };
       macbook-thermal = final.callPackage ../packages/macbook-thermal { };
       spotifast = final.callPackage ../packages/spotifast { };

@@ -19,11 +19,11 @@ stdenv.mkDerivation rec {
   # Pinned against https://desktop-downloads.kraken.com/latest.json
   # The download URL is unversioned, so refresh version and hash together
   # when latest.json moves.
-  version = "1.37.0";
+  version = "1.39.0";
 
   src = fetchurl {
     url = "https://desktop-downloads.kraken.com/latest/kraken-x86_64-unknown-linux-gnu.zip";
-    hash = "sha256-HzElToBSHAORzSRRbUUWxHptHSOtC41XubH/f98ukv8=";
+    hash = "sha256-aYXk9arhfEIawNkr8hyJPtNh6TkvHKvDi0GsYiNUvE4=";
   };
 
   nativeBuildInputs = [

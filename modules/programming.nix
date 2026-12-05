@@ -26,7 +26,6 @@
     beam29Packages.erlang
     gcc
     gnumake
-    rustup
     python3
     nodejs
     uv

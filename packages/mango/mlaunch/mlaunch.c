@@ -263,6 +263,47 @@ static bool mlaunch_path_is_file(const char *path) {
 	return stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
+/* Desktop Entry Spec: a TryExec with no slash is looked up in $PATH.
+ * access() does not search $PATH, so a bare name was treated as missing
+ * and the app was dropped (Telegram, ghostty, zed, mpv, vim). */
+static bool mlaunch_tryexec_ok(const char *tryexec) {
+	if (!tryexec || !tryexec[0])
+		return true;
+	if (strchr(tryexec, '/'))
+		return mlaunch_path_is_file(tryexec);
+
+	const char *path_env = getenv("PATH");
+	if (!path_env || !path_env[0])
+		return false;
+
+	char *copy = strdup(path_env);
+	if (!copy)
+		return false;
+
+	bool ok = false;
+	char *save = NULL;
+	for (char *dir = strtok_r(copy, ":", &save); dir;
+		 dir = strtok_r(NULL, ":", &save)) {
+		if (dir[0] == '\0') {
+			if (access(tryexec, X_OK) == 0) {
+				ok = true;
+				break;
+			}
+			continue;
+		}
+		char full[4096];
+		int n = snprintf(full, sizeof(full), "%s/%s", dir, tryexec);
+		if (n < 0 || (size_t)n >= sizeof(full))
+			continue;
+		if (access(full, X_OK) == 0) {
+			ok = true;
+			break;
+		}
+	}
+	free(copy);
+	return ok;
+}
+
 /* ------------------------------------------------------------------ */
 /* App entries                                                         */
 /* ------------------------------------------------------------------ */
@@ -446,14 +487,8 @@ static void mlaunch_load_desktop_file(const char *path) {
 		(t_onlyshow && !t_onlyshow_ok) || (t_notshow && t_notshow_hit))
 		goto cleanup;
 
-	if (t_tryexec && t_tryexec[0]) {
-		if (strchr(t_tryexec, '/')) {
-			if (!mlaunch_path_is_file(t_tryexec))
-				goto cleanup;
-		} else if (access(t_tryexec, X_OK) != 0) {
-			goto cleanup;
-		}
-	}
+	if (t_tryexec && t_tryexec[0] && !mlaunch_tryexec_ok(t_tryexec))
+		goto cleanup;
 
 	if (mlaunch_entry_dup(m.entries, m.entries_len, t_exec, t_name))
 		goto cleanup;

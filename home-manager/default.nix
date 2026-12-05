@@ -13,6 +13,9 @@
       "x-scheme-handler/unknown" = [ "helium.desktop" ];
       # OAuth / deep links for Kraken Desktop (see bundled README).
       "x-scheme-handler/kraken" = [ "kraken.desktop" ];
+      "x-scheme-handler/cursor" = [ "cursor-url-handler.desktop" ];
+      "x-scheme-handler/grokbot" = [ "grok-bot.desktop" ];
+      "x-scheme-handler/sand" = [ "grok-bot.desktop" ];
 
       # MS Office formats → OnlyOffice (better fidelity); LibreOffice remains installed
       "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
@@ -47,10 +50,13 @@
     ./bun.nix
     ./grok-shebangs.nix
     ./gloomberb.nix
+    ./grok-build-desktop.nix
+    ./grok-bot.nix
     ./kraken.nix
     ./spotifast.nix
     ./penguin-mail.nix
     ./ghostty.nix
     ./user-dirs.nix
+    ./rust.nix
   ];
 }

@@ -14,6 +14,7 @@
     ./nixld.nix
     ./nixpkgs.nix
     ./programs.nix
+    ./rust.nix
     ./services.nix
     ./sops.nix
     # memory / zram / swapfile live in hosts/laptop/memory.nix

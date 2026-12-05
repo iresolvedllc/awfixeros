@@ -41,7 +41,7 @@
       # Wayland / GNOME-friendly
       gtk-single-instance = true;
       window-theme = "ghostty";
-      # Ctrl+click opens matched URLs via xdg-open → helium.desktop → helium-open.
+      # Ctrl+click opens matched URLs via xdg-open → helium.desktop → helium.
       link-url = true;
 
       # Quality-of-life keybinds (in addition to Ghostty defaults)

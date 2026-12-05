@@ -21,8 +21,8 @@ After `nixos-rebuild` / `home-manager switch`:
    server → **`i`**. That opens an **MCP elicitation card**. Move to
    **Accept** and press **Enter** — that is what opens the browser
    (`o` reopens the URL while waiting). A mouse click on “Auth” does not
-   start the loopback callback. After switch, restart Grok. Invocations
-   append to `~/.local/state/helium-open.log`.
+   start the loopback callback. After switch, restart Grok. That opens
+   the URL in Helium through `$BROWSER`.
 
 5. Smoke without Grok:
 

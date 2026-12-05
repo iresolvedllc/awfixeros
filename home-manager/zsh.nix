@@ -23,8 +23,8 @@
       ''
       . "$HOME/.local/bin/env"
       export PATH="$HOME/.pdtm/go/bin:$PATH"
-      export PATH="$HOME/.cargo/bin:$PATH"
       export PATH="$HOME/.bun/bin:$PATH"
+      source $HOME/.config/laravel-cli/env.sh
       export PATH="$HOME/.config/composer/vendor/bin:$PATH"
       export PATH="$HOME/go/bin:$PATH"
       ''
@@ -83,7 +83,9 @@
       free = "free -h";
       nrs = "clean && sudo nixos-rebuild switch --flake '/home/awfixer/awfixeros#laptop' --fallback --verbose --no-reexec && sudo systemctl restart home-manager-awfixer.service";
       hm-act = "sudo systemctl restart home-manager-awfixer.service";
-      nfu = "nix flake update nixpkgs home-manager sops-nix nix-flatpak mangowm";
+      nfu = "nix flake update nixpkgs home-manager sops-nix nix-flatpak mangowm rust-overlay";
+      # Frontend vs codegen vs link, after a build. Opens an HTML report.
+      cbt = "cargo build --timings";
       astro = "bun astro";
       ga = "git add";
       gc = "git commit -m";

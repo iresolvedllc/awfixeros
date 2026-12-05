@@ -24,6 +24,13 @@
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Latest nightly. Toolchain is modules/rust.nix; cargo config is
+    # home-manager/rust.nix. Branch input: `nfu` advances the pin.
+    # Nightly does not move on its own.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -34,6 +41,7 @@
       sops-nix,
       nix-flatpak,
       mangowm,
+      rust-overlay,
       ...
     }:
     let
@@ -86,7 +94,7 @@
           laptop = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
             specialArgs = {
-              inherit nix-flatpak mangoLatest;
+              inherit nix-flatpak mangoLatest rust-overlay;
             };
             modules = [
               ./hosts/laptop
@@ -123,6 +131,8 @@
           helium-browser = pkgs.callPackage ./packages/helium { };
           helium-devtools = pkgs.callPackage ./packages/helium-devtools { };
           gloomberb = pkgs.callPackage ./packages/gloomberb { };
+          grok-build-desktop = pkgs.callPackage ./packages/grok-build-desktop { };
+          grok-bot = pkgs.callPackage ./packages/grok-bot { };
           kraken-desktop = pkgs.callPackage ./packages/kraken { };
           spotifast = pkgs.callPackage ./packages/spotifast { };
           penguin-mail = pkgs.callPackage ./packages/penguin-mail { };
