@@ -8,10 +8,13 @@
       gloomberb = final.callPackage ../packages/gloomberb { };
       grok-build-desktop = final.callPackage ../packages/grok-build-desktop { };
       grok-bot = final.callPackage ../packages/grok-bot { };
+      discord-canary = final.callPackage ../packages/discord-canary { };
+      discord-phoenix = final.callPackage ../packages/discord-phoenix { };
       kraken-desktop = final.callPackage ../packages/kraken { };
       macbook-thermal = final.callPackage ../packages/macbook-thermal { };
       spotifast = final.callPackage ../packages/spotifast { };
       penguin-mail = final.callPackage ../packages/penguin-mail { };
+      wispr-flow = final.callPackage ../packages/wispr-flow { };
       omnidiff = final.callPackage ../packages/omnidiff { };
       # Beta desktop app + bundled 1password-mcp. prev, not final, or this
       # overlay recurses through the replacement below.

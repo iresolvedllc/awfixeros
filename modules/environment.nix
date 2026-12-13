@@ -44,6 +44,9 @@
     ghostty
     foot
     zed-editor
+    readest
+    discord-canary # vanilla, pinned to the latest canary
+    discord-phoenix # Rust client, stable Phoenix channel
     fd
     ghorg
     nixd

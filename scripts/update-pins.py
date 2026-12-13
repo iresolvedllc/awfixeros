@@ -43,6 +43,7 @@ COMMIT_ASSIGN = re.compile(r'^([ \t]*)commit = "([^"]+)";\s*$', re.M)
 HASH_ASSIGN = re.compile(r'^([ \t]*)(hash|npmDepsHash) = "(sha256-[^"]+)";\s*$', re.M)
 URL_ASSIGN = re.compile(r'url = "([^"]+)";')
 TAG_ASSIGN = re.compile(r'tag = "([^"]+)";')
+REV_ASSIGN = re.compile(r'rev = "([^"]+)";')
 OWNER_ASSIGN = re.compile(r'owner = "([^"]+)";')
 REPO_ASSIGN = re.compile(r'repo = "([^"]+)";')
 PNAME_ASSIGN = re.compile(r'^([ \t]*)pname = "([^"]+)";\s*$', re.M)
@@ -160,9 +161,13 @@ def follow_url(url: str) -> str:
     return proc.stdout.strip()
 
 
-def prefetch(url: str) -> str:
+def prefetch(url: str, *, unpack: bool = False) -> str:
+    command = ["nix", "store", "prefetch-file", "--json", "--hash-type", "sha256"]
+    if unpack:
+        command.append("--unpack")
+    command.append(url)
     proc = subprocess.run(
-        ["nix", "store", "prefetch-file", "--json", "--hash-type", "sha256", url],
+        command,
         check=True,
         capture_output=True,
         text=True,
@@ -344,6 +349,22 @@ def os_walk(root: Path):
         yield dirpath, dirnames, filenames
 
 
+def attr_block(text: str, name: str) -> str | None:
+    """Return the body of `name = { ... }` with nested braces balanced."""
+    match = re.search(rf"\b{re.escape(name)}\s*=\s*\{{", text)
+    if not match:
+        return None
+    depth = 1
+    cursor = match.end()
+    while cursor < len(text) and depth:
+        if text[cursor] == "{":
+            depth += 1
+        elif text[cursor] == "}":
+            depth -= 1
+        cursor += 1
+    return text[match.end() : cursor - 1]
+
+
 def output_names(root: Path) -> dict[str, str]:
     """Map a packages/... path to the flake output that callPackage's it."""
     mapping = {}
@@ -355,6 +376,12 @@ def output_names(root: Path) -> dict[str, str]:
         if not path.is_file():
             continue
         text = path.read_text()
+        if path == root / "flake.nix":
+            # `let` bindings such as mangoLatest are not flake outputs.
+            block = attr_block(text, "packages")
+            if block is None:
+                continue
+            text = block
         for name, _prefix, rel in pattern.findall(text):
             mapping[rel.rstrip("/")] = name
     return mapping
@@ -375,7 +402,7 @@ def parse_fetchers(lines: list[str]) -> list[dict]:
             block.append(lines[cursor])
             depth += lines[cursor].count("{") - lines[cursor].count("}")
             cursor += 1
-        body = "".join(block)
+        body = "\n".join(block)
         fetchers.append(
             {
                 "kind": kind,
@@ -383,6 +410,7 @@ def parse_fetchers(lines: list[str]) -> list[dict]:
                 "body": body,
                 "url": URL_ASSIGN.search(body).group(1) if URL_ASSIGN.search(body) else None,
                 "tag": TAG_ASSIGN.search(body).group(1) if TAG_ASSIGN.search(body) else None,
+                "rev": REV_ASSIGN.search(body).group(1) if REV_ASSIGN.search(body) else None,
                 "owner": OWNER_ASSIGN.search(body).group(1) if OWNER_ASSIGN.search(body) else None,
                 "repo": REPO_ASSIGN.search(body).group(1) if REPO_ASSIGN.search(body) else None,
             }
@@ -711,7 +739,7 @@ def repair_hashes(path: Path, installable: list[str], planner: Planner) -> None:
         if proc.returncode == 0:
             return
         match = re.search(r"specified:\s+(\S+)\s+got:\s+(\S+)", output)
-        if not match or match.group(1) != FAKE_HASH:
+        if not match:
             # fetchurl hashes can be filled without a full build.
             url_match = re.search(r'url = "([^"]+)";', text)
             if url_match and "${" not in url_match.group(1) and FAKE_HASH in text:
@@ -723,25 +751,108 @@ def repair_hashes(path: Path, installable: list[str], planner: Planner) -> None:
                     pass
             planner.fail(f"{path.name} build failed while refreshing hashes\n{output[-2000:]}")
             return
-        path.write_text(set_hash_lines(text, FAKE_HASH, match.group(2)))
-        planner.note(f"hash {path.relative_to(planner.root)} {match.group(2)}")
+        specified, got = match.group(1), match.group(2)
+        # Usually the build reports the fake hash. A previous attempt can also
+        # leave a stale hash behind (for example npmDepsHash after a version
+        # bump); accept it when the file has exactly one matching line.
+        stale_lines = re.findall(
+            rf'^[ \t]*(?:hash|npmDepsHash) = "{re.escape(specified)}";\s*$',
+            text,
+            re.M,
+        )
+        if specified != FAKE_HASH and len(stale_lines) != 1:
+            planner.fail(f"{path.name} build failed while refreshing hashes\n{output[-2000:]}")
+            return
+        path.write_text(set_hash_lines(text, specified, got))
+        planner.note(f"hash {path.relative_to(planner.root)} {got}")
     planner.fail(f"{path.name}: hashes still unsettled")
 
 
-def prefetch_fetchurls(path: Path, planner: Planner) -> None:
-    """Fill fetchurl fake hashes from the file itself. fetchzip stays for the build."""
+def nearest_value(lines: list[str], index: int, pattern: re.Pattern) -> str | None:
+    for cursor in range(min(index, len(lines) - 1), -1, -1):
+        match = pattern.match(lines[cursor].rstrip("\n"))
+        if match:
+            return match.group(2)
+    return None
+
+
+def render_template(text: str, index: int, template: str) -> str | None:
+    """Resolve ${version}/${commit}/${pname} from bindings above a fetcher."""
+    lines = text.splitlines()
+    values = {
+        "${version}": nearest_value(lines, index, VERSION_ASSIGN),
+        "${commit}": nearest_value(lines, index, COMMIT_ASSIGN),
+        "${pname}": nearest_pname(lines, index),
+    }
+    for marker, value in values.items():
+        if marker not in template:
+            continue
+        if value is None:
+            return None
+        template = template.replace(marker, value)
+    return None if "${" in template else template
+
+
+def render_url(text: str, index: int, url: str) -> str | None:
+    return render_template(text, index, url)
+
+
+def set_hash_in_block(text: str, start: int, count: int, digest: str) -> str:
+    """Replace the fake hash inside one fetcher block, not the first in the file."""
+    lines = text.splitlines(keepends=True)
+    for cursor in range(start, min(start + count, len(lines))):
+        if FAKE_HASH in lines[cursor]:
+            lines[cursor] = lines[cursor].replace(FAKE_HASH, digest)
+            return "".join(lines)
+    raise RuntimeError(f"no fake hash in fetch block at line {start + 1}")
+
+
+def source_fetch(fetcher: dict, text: str) -> tuple[str, bool] | None:
+    """Return the URL to prefetch and whether its unpacked tree is hashed."""
+    start = fetcher["start"]
+    if fetcher["kind"] == "fetchurl":
+        if not fetcher["url"]:
+            return None
+        url = render_url(text, start, fetcher["url"])
+        return (url, False) if url else None
+    if fetcher["kind"] == "fetchzip":
+        if not fetcher["url"]:
+            return None
+        url = render_url(text, start, fetcher["url"])
+        return (url, True) if url else None
+    if fetcher["kind"] == "fetchFromGitHub":
+        ref = fetcher["tag"] or fetcher["rev"]
+        if not (fetcher["owner"] and fetcher["repo"] and ref):
+            return None
+        ref = render_template(text, start, ref)
+        if not ref:
+            return None
+        return (f"https://github.com/{fetcher['owner']}/{fetcher['repo']}/archive/{ref}.tar.gz", True)
+    return None
+
+
+def prefetch_sources(path: Path, planner: Planner) -> None:
+    """Fill fetchurl/fetchzip/fetchFromGitHub fake hashes from the file itself.
+
+    Build-derived hashes such as npmDepsHash still need a build and are left to
+    repair_hashes. Filling source hashes here avoids mistaking one fake hash for
+    another when a file contains several fetchers.
+    """
     text = path.read_text()
-    if FAKE_HASH not in text or "fetchurl" not in text:
+    if FAKE_HASH not in text:
         return
-    # Walk fetchurl blocks only.
     fetchers = parse_fetchers(text.splitlines())
     for fetcher in fetchers:
-        if fetcher["kind"] != "fetchurl" or not fetcher["url"] or "${" in fetcher["url"]:
-            continue
         if FAKE_HASH not in fetcher["body"]:
             continue
-        digest = prefetch(fetcher["url"])
-        text = set_hash_lines(text, FAKE_HASH, digest)
+        resolved = source_fetch(fetcher, text)
+        if resolved is None:
+            continue
+        url, unpack = resolved
+        digest = prefetch(url, unpack=unpack)
+        text = set_hash_in_block(
+            text, fetcher["start"], len(fetcher["body"].splitlines()), digest
+        )
         planner.note(f"hash {path.relative_to(planner.root)} {digest}")
     path.write_text(text)
 
@@ -1055,6 +1166,51 @@ Version: 9.9.9
         apt_stanza("# update: apt https://example.invalid/Packages\nversion = \"8.12.48-24.BETA\";")
         == "1password"
     )
+    flake_text = '''
+  let
+    local = pkgs.callPackage ./packages/mango/nix { };
+  in
+  {
+    packages = {
+      x86_64-linux = {
+        demo = pkgs.callPackage ./packages/demo { };
+      };
+    };
+  }
+'''
+    packages_block = attr_block(flake_text, "packages")
+    assert packages_block is not None
+    assert "./packages/demo" in packages_block
+    assert "mango" not in packages_block
+    fetch_file = f'''  version = "1.2.3";
+  commit = "abcdef123456";
+  pname = "demo";
+  src = fetchurl {{
+    url = "https://example.invalid/${{pname}}-${{version}}-${{commit}}.tgz";
+    hash = "{FAKE_HASH}";
+  }};
+'''
+    fetch_lines = fetch_file.splitlines()
+    fetch_index = next(
+        number for number, line in enumerate(fetch_lines) if "fetchurl" in line
+    )
+    assert (
+        render_url(fetch_file, fetch_index, fetch_lines[fetch_index + 1].split('"')[1])
+        == "https://example.invalid/demo-1.2.3-abcdef123456.tgz"
+    )
+    two_blocks = f'''{fetch_file}
+  extra = fetchurl {{
+    url = "https://example.invalid/other.tgz";
+    hash = "{FAKE_HASH}";
+  }};
+'''
+    replaced = set_hash_in_block(two_blocks, fetch_index, 4, "sha256-one")
+    assert replaced.count(FAKE_HASH) == 1
+    assert '"sha256-one"' in replaced
+    parsed_fetchers = [item for item in parse_fetchers(fetch_file.splitlines()) if item["url"]]
+    assert parsed_fetchers
+    assert parsed_fetchers[0]["start"] == fetch_index
+    assert len(parsed_fetchers[0]["body"].splitlines()) == 4
     print("self-test ok")
 
 
@@ -1088,6 +1244,33 @@ def main() -> int:
             return True
         return any(item in label for item in only)
 
+    # Packages that speak a non-GitHub/npm/apt API ship an `update.py` next to
+    # their default.nix. Discovery keeps the script free of package names.
+    package_updaters = sorted(
+        child / "update.py"
+        for child in (root / "packages").iterdir()
+        if child.is_dir()
+        and (child / "update.py").is_file()
+        and (child / "default.nix").is_file()
+    )
+    for updater in package_updaters:
+        label = updater.relative_to(root).as_posix()
+        if not wanted(label) and not wanted(updater.parent.name):
+            continue
+        command = [sys.executable, str(updater)]
+        if args.check:
+            command.append("--check")
+        try:
+            proc = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            for line in (proc.stdout + proc.stderr).strip().splitlines():
+                planner.note(line)
+            if proc.returncode not in (0, 1):
+                planner.fail(f"{label}: update script failed")
+            elif proc.returncode == 1 and not args.check:
+                planner.fail(f"{label}: update script reported a change but did not write it")
+        except Exception as exc:
+            planner.fail(f"{label}: {exc}")
+
     changed_files: list[Path] = []
     for path in package_files(root):
         label = path.relative_to(root).as_posix()
@@ -1109,11 +1292,21 @@ def main() -> int:
         except Exception as exc:
             planner.fail(f"{label}: {exc}")
 
+    # An interrupted run can leave fake hashes in files whose version was
+    # already bumped. Pick those up so the next run can finish the job.
+    for path in package_files(root):
+        label = path.relative_to(root).as_posix()
+        if only and not wanted(label) and not wanted(path.parent.name):
+            continue
+        if path not in changed_files and FAKE_HASH in path.read_text():
+            planner.note(f"repair {label} (leftover fake hash)")
+            changed_files.append(path)
+
     if not args.check:
         outputs = output_names(root)
         for path in changed_files:
             try:
-                prefetch_fetchurls(path, planner)
+                prefetch_sources(path, planner)
                 repair_hashes(path, installable_for(root, path, outputs), planner)
             except Exception as exc:
                 planner.fail(f"{path.relative_to(root)}: {exc}")

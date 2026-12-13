@@ -16,6 +16,9 @@
       "x-scheme-handler/cursor" = [ "cursor-url-handler.desktop" ];
       "x-scheme-handler/grokbot" = [ "grok-bot.desktop" ];
       "x-scheme-handler/sand" = [ "grok-bot.desktop" ];
+      "x-scheme-handler/wispr-flow" = [ "ai.wispr.Flow.desktop" ];
+      # Discord deep links.
+      "x-scheme-handler/discord" = [ "discord-phoenix.desktop" ];
 
       # MS Office formats → OnlyOffice (better fidelity); LibreOffice remains installed
       "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
@@ -55,6 +58,7 @@
     ./kraken.nix
     ./spotifast.nix
     ./penguin-mail.nix
+    ./wispr-flow.nix
     ./ghostty.nix
     ./user-dirs.nix
     ./rust.nix

@@ -25,6 +25,8 @@ A pin stays where it is when a comment above it says `# update: skip`, when a fl
 
 `scripts/update-pins.py --check` prints the plan and does not write or build.
 
+A package whose upstream is not a GitHub/npm/apt source can ship an executable `update.py` next to its `default.nix`; the update script discovers and runs it. Discord Canary uses this for updates.discord.com: its pin lives in `packages/discord-canary/sources.json`, and `packages/discord-canary/update.py --check` reports whether a newer canary exists without writing.
+
 ## Repository layout
 
 | Path | Contents |
@@ -53,7 +55,7 @@ Also imported: Mango, Flatpak, firewall, systemd tweaks, 1Password, Chromium, Ni
 
 ## Home Manager (`home-manager/`)
 
-User-level apps and settings: Mango, Ghostty, Helium, Cursor, Kraken Desktop, Gloomberb, Spotifast, Penguin Mail, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
+User-level apps and settings: Mango, Ghostty, Helium, Cursor, Kraken Desktop, Gloomberb, Spotifast, Penguin Mail, Wispr Flow, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
 
 ## Exported packages
 
@@ -68,9 +70,12 @@ nix build .#kraken-desktop
 | `helium-browser` | Helium browser |
 | `helium-devtools` | Python MCP server for debugging Helium (`packages/helium-devtools`, pytest suite included) |
 | `gloomberb` | [Gloomberb](https://github.com/gloom-sh/gloomberb) binary wrapper |
+| `discord-canary` | Vanilla Discord Canary (latest Linux x64 build from updates.discord.com) |
+| `discord-phoenix` | Discord Phoenix, the Rust client (latest stable Linux x64 build) |
 | `kraken-desktop` | Kraken Desktop |
 | `spotifast` | Spotifast native Spotify client |
 | `penguin-mail` | Penguin Mail (GTK4 / WebKitGTK) |
+| `wispr-flow` | Wispr Flow voice dictation (AppImage, patched for NixOS) |
 | `omnidiff` | Content-aware diff, used as `git diff` |
 | `onepassword-beta` | 1Password Linux beta, including `1password-mcp` |
 | `playwright-test`, `playwright-browsers`, `playwright-driver`, `prisma`, `prisma-engines` | System Playwright/Prisma binaries reused outside the OS config |

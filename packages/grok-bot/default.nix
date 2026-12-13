@@ -52,8 +52,8 @@ let
   # Stable channel. scripts/update-pins.py follows the redirect.
   # The bare stable/linux-x64 URL 404s; the grok-bot build id is the download.
   # update: redirect https://api2.cursor.sh/updates/download/stable/linux-x64/grok-bot-fb0a830618be0c54
-  version = "1.7.0";
-  commit = "6a60430c0dc190e5160df6a7fc69e7d674205e1f";
+  version = "1.11.1";
+  commit = "67ecf8bbbfe86f0920c3e9f52850c082312efed2";
 
   rpath = lib.makeLibraryPath [
     alsa-lib
@@ -100,7 +100,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://downloads.cursor.com/grokbot/stable/${commit}/linux/x64/grok-bot_${version}_amd64.deb";
-    hash = "sha256-TVCZ+JtdKgw6IghpxuhfbQrwk3c6hIIpoVN7UfIStTk=";
+    hash = "sha256-AGyd4pda+t1o/v7Gp6EIqTBMUFZnhtMnUm9gY5yKr4M=";
   };
 
   nativeBuildInputs = [

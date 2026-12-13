@@ -133,9 +133,12 @@
           gloomberb = pkgs.callPackage ./packages/gloomberb { };
           grok-build-desktop = pkgs.callPackage ./packages/grok-build-desktop { };
           grok-bot = pkgs.callPackage ./packages/grok-bot { };
+          discord-canary = pkgs.callPackage ./packages/discord-canary { };
+          discord-phoenix = pkgs.callPackage ./packages/discord-phoenix { };
           kraken-desktop = pkgs.callPackage ./packages/kraken { };
           spotifast = pkgs.callPackage ./packages/spotifast { };
           penguin-mail = pkgs.callPackage ./packages/penguin-mail { };
+          wispr-flow = pkgs.callPackage ./packages/wispr-flow { };
           omnidiff = pkgs.callPackage ./packages/omnidiff { };
           onepassword-beta = pkgs.callPackage ./packages/1password {
             _1password-gui = pkgs._1password-gui;

@@ -13,12 +13,12 @@ let
   # Golden channel. The AppImage is still published as Cursor; the product
   # name is Grok Build. scripts/update-pins.py follows the redirect.
   # update: redirect https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/latest
-  version = "3.33.23";
-  commit = "2e11a4762cfadb754c867325465bb36973a214ed";
+  version = "3.34.14";
+  commit = "7150af14776f93fecc5aa6e07b0ad37930f6e921";
 
   source = fetchurl {
     url = "https://downloads.cursor.com/production/${commit}/linux/x64/Cursor-${version}-x86_64.AppImage";
-    hash = "sha256-OUxFphI3ihFnW5zZQ0wxkWMbFzQhNcIPOaEMjmSuBDw=";
+    hash = "sha256-ZCq1rtAbZUQUbthNllly/4x9Mj+FskNsL0QeXfCxVXE=";
   };
 in
 (buildVscode rec {

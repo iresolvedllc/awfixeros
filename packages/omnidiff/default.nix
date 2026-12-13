@@ -6,18 +6,18 @@
 
 stdenv.mkDerivation rec {
   pname = "omnidiff";
-  version = "0.6.0";
+  version = "0.7.0";
 
   # Static musl build: no Nix dynamic linker to patch.
-  # https://github.com/ivankovic/omnidiff/releases/tag/v0.6.0
+  # https://github.com/ivankovic/omnidiff/releases/tag/v0.7.0
   src = fetchurl {
     url = "https://github.com/ivankovic/omnidiff/releases/download/v${version}/omnidiff-x86_64-unknown-linux-musl.tar.gz";
-    hash = "sha256-84KSYOSjvjjFzdJkIag84Jm7JyPuie/EuuoiEkJD4n0=";
+    hash = "sha256-XrKx1XCjoFxwV5RK8qQjvcQjMZpG+zTxR6IrObsIWyg=";
   };
 
   completions = fetchurl {
     url = "https://github.com/ivankovic/omnidiff/releases/download/v${version}/omnidiff-completions-and-man.tar.gz";
-    hash = "sha256-7iyU+/bfx+vD5xhpA/z/+WR3NheVCA7WgDcg0jPFi+U=";
+    hash = "sha256-ALwgsgzTtHFTYQ4VxhkTC98ew4GYXUq1YwhWifKdqLw=";
   };
 
   dontUnpack = true;

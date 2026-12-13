@@ -19,12 +19,12 @@
 
 stdenv.mkDerivation rec {
   pname = "spotifast";
-  version = "0.17.3";
+  version = "0.18.0";
 
   # https://github.com/crmne/spotifast/releases/tag/v0.17.2
   src = fetchurl {
     url = "https://github.com/crmne/spotifast/releases/download/v${version}/spotifast-v${version}-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-/Y/8+UWb+PMBlC6sN3iPnAMpw/4f3VEa2A0MkX1IvmY=";
+    hash = "sha256-5cMPEJWXjAYW91mg7WC5wmoYR4jw1Ln3Xfo32OcpUQA=";
   };
 
   sourceRoot = "spotifast-v${version}-x86_64-unknown-linux-gnu";
