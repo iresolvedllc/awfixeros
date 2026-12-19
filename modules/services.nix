@@ -29,8 +29,19 @@
     extraPackages = with pkgs; [
       docker-color-output
       docker-language-server
-      docker-gc
     ];
+    # Aggressive daily cleanup via NixOS' built-in docker-prune timer.
+    # `--all` removes every image not used by a container (not just dangling
+    # ones) plus all unused build cache. allVolumes also runs
+    # `docker volume prune --all`, deleting every unused named and anonymous
+    # volume.
+    autoPrune = {
+      enable = true;
+      dates = "daily";
+      randomizedDelaySec = "15min";
+      flags = [ "--all" ];
+      allVolumes.enable = true;
+    };
   };
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
