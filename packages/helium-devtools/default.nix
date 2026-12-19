@@ -11,13 +11,13 @@
 let
   chrome-devtools-mcp = buildNpmPackage rec {
     pname = "chrome-devtools-mcp";
-    version = "1.16.0";
+    version = "1.17.0";
 
     # Published tarball is a rollup bundle; the GitHub tree needs the
     # devtools-frontend submodule plus a TypeScript compile.
     src = fetchurl {
       url = "https://registry.npmjs.org/chrome-devtools-mcp/-/chrome-devtools-mcp-${version}.tgz";
-      hash = "sha256-uDgx43xQTAGx1kygMPBdaihY9vhRiAehNPAXTueRqsU=";
+      hash = "sha256-wdc528GzNFveQIXM5tke1N5Md8wIDQIBln7tlBvZoAM=";
     };
 
     # Tarball has no lockfile and no production deps. Drop prepare/dev tooling
@@ -26,7 +26,7 @@ let
       cat > package.json <<'EOF'
 {
   "name": "chrome-devtools-mcp",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "MCP server for Chrome DevTools",
   "type": "module",
   "bin": {
@@ -61,13 +61,13 @@ EOF
       cat > package-lock.json <<'EOF'
 {
   "name": "chrome-devtools-mcp",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "chrome-devtools-mcp",
-      "version": "1.16.0",
+      "version": "1.17.0",
       "license": "Apache-2.0",
       "bin": {
         "chrome-devtools": "out/Default/gen/src/bin/chrome-devtools.js",
@@ -91,7 +91,7 @@ EOF
       touch node_modules/.keep
     '';
 
-    npmDepsHash = "sha256-mRh3e242lMStRiTl+PdCRBIMfW5WC1G6Z32i0awHEpA=";
+    npmDepsHash = "sha256-Yd40FfQeB2njMtqeV7TdTbNzWcTKFXB5nkBW/FhSO1U=";
     nodejs = nodejs_latest;
     nativeBuildInputs = [ makeWrapper ];
 

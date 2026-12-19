@@ -9,11 +9,11 @@ let
   # scripts/update-pins.py reads the apt index named below.
   # Debian writes the build as 8.12.48~24.BETA; the tarball uses a dash.
   # update: apt https://downloads.1password.com/linux/debian/amd64/dists/beta/main/binary-amd64/Packages
-  version = "8.12.50-18.BETA";
+  version = "8.12.50-23.BETA";
 
   src = fetchurl {
     url = "https://downloads.1password.com/linux/tar/beta/x86_64/1password-${version}.x64.tar.gz";
-    hash = "sha256-dF3wrGF0sf2mPPE4xuvrP1sOaW0rLwEgTRVvUchdzWM=";
+    hash = "sha256-lV7DZY7BhPVI+mJi5f+kBundh3ZYrX4sff8excl4VUI=";
   };
 in
 # polkitPolicyOwners has to be an argument of this function. The NixOS module

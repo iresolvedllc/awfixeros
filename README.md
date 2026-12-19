@@ -25,7 +25,7 @@ A pin stays where it is when a comment above it says `# update: skip`, when a fl
 
 `scripts/update-pins.py --check` prints the plan and does not write or build.
 
-A package whose upstream is not a GitHub/npm/apt source can ship an executable `update.py` next to its `default.nix`; the update script discovers and runs it. Discord Canary uses this for updates.discord.com: its pin lives in `packages/discord-canary/sources.json`, and `packages/discord-canary/update.py --check` reports whether a newer canary exists without writing.
+A package whose upstream is not a GitHub/npm/apt source can ship an executable `update.py` next to its `default.nix`; the update script discovers and runs it. Discord Canary uses this for updates.discord.com: its pin lives in `packages/discord-canary/sources.json`, and `packages/discord-canary/update.py --check` reports whether a newer canary exists without writing. OpenCode Desktop uses it for opencode.ai's desktop update API: `packages/opencode-desktop/update.py` reads the linux-x64-appimage target's version, URL, and SHA-256 into `sources.json` the same way.
 
 ## Repository layout
 
@@ -76,6 +76,7 @@ nix build .#kraken-desktop
 | `spotifast` | Spotifast native Spotify client |
 | `penguin-mail` | Penguin Mail (GTK4 / WebKitGTK) |
 | `wispr-flow` | Wispr Flow voice dictation (AppImage, patched for NixOS) |
+| `opencode-desktop` | OpenCode desktop (latest Linux x64 AppImage from opencode.ai) |
 | `omnidiff` | Content-aware diff, used as `git diff` |
 | `onepassword-beta` | 1Password Linux beta, including `1password-mcp` |
 | `playwright-test`, `playwright-browsers`, `playwright-driver`, `prisma`, `prisma-engines` | System Playwright/Prisma binaries reused outside the OS config |

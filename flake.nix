@@ -57,12 +57,40 @@
       playwrightBrowsers = pkgs.playwright-driver.browsers;
       prismaEngines = pkgs.prisma-engines;
 
+      # libinput 1.33.0 has a touchpad tap-state regression that aborts
+      # libinput_dispatch() (SIGABRT) on former palms that hover — see
+      # docs/superpowers/findings/2026-12-17-mango-sigabrt-after-gen377.md.
+      # Fixed upstream in 1.33.1 (f3260513); once nixpkgs ships >= 1.33.1
+      # this override becomes a no-op.
+      libinputFixed =
+        if pkgs.lib.versionAtLeast pkgs.libinput.version "1.33.1" then
+          pkgs.libinput
+        else
+          pkgs.libinput.overrideAttrs (old: {
+            version = "1.33.1";
+            src = pkgs.fetchFromGitLab {
+              domain = "gitlab.freedesktop.org";
+              owner = "libinput";
+              repo = "libinput";
+              tag = "1.33.1";
+              hash = "sha256-LwAxnx+/nnWavsEXnmYxHkxHukm/wvupmS5enK2ShaA=";
+            };
+          });
+      # Rebuild only mango's dependency chain against fixed libinput. Avoid a
+      # global nixpkgs overlay here: that would rebuild unrelated consumers
+      # (weston, hyprland, xf86-input-libinput) for a compositor-local fix.
+      wlrootsFixed = pkgs.wlroots_0_20.override { libinput = libinputFixed; };
+      scenefxFixed = pkgs.scenefx.override { wlroots_0_20 = wlrootsFixed; };
+
       # Local mango fork (packages/mango) — adds the built-in floating bar.
       # Built with the same cached nixpkgs deps as pkgs.mango (wlroots_0_20,
       # scenefx 0.5) so only mango itself compiles; systemd enables the bar's
       # SNI tray (meson `tray` is auto, needs libsystemd pkg-config).
       mangoLatest = pkgs.callPackage ./packages/mango/nix {
         systemd = pkgs.systemd;
+        libinput = libinputFixed;
+        wlroots_0_20 = wlrootsFixed;
+        scenefx = scenefxFixed;
       };
       # Locally-built Prisma 8 engines (see ~/.local/prisma). Prefer these over
       # nixpkgs prisma-engines_7 so the CLI does not fetch linux-nixos binaries.
@@ -133,6 +161,7 @@
           gloomberb = pkgs.callPackage ./packages/gloomberb { };
           grok-build-desktop = pkgs.callPackage ./packages/grok-build-desktop { };
           grok-bot = pkgs.callPackage ./packages/grok-bot { };
+          opencode-desktop = pkgs.callPackage ./packages/opencode-desktop { };
           discord-canary = pkgs.callPackage ./packages/discord-canary { };
           discord-phoenix = pkgs.callPackage ./packages/discord-phoenix { };
           kraken-desktop = pkgs.callPackage ./packages/kraken { };

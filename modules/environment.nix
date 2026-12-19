@@ -45,6 +45,8 @@
     foot
     zed-editor
     readest
+    lapce
+    chromium
     discord-canary # vanilla, pinned to the latest canary
     discord-phoenix # Rust client, stable Phoenix channel
     fd
