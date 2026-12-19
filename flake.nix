@@ -31,6 +31,15 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Hermes Agent upstream flake: builds the CLI + Python runtime (default)
+    # and the Electron desktop app (desktop). Pin a stable tag so
+    # scripts/update-pins.py bumps it. Keep upstream's locked nixpkgs: v1.0.7
+    # applies a patchelf 0.19.2 patch in nix/pm-packages.nix, and our nixpkgs
+    # ships patchelf 0.15.2 where that patch does not apply.
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/v1.0.7";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -42,6 +51,7 @@
       nix-flatpak,
       mangowm,
       rust-overlay,
+      hermes-agent,
       ...
     }:
     let
@@ -123,6 +133,7 @@
             system = "x86_64-linux";
             specialArgs = {
               inherit nix-flatpak mangoLatest rust-overlay;
+              hermesAgent = hermes-agent;
             };
             modules = [
               ./hosts/laptop
@@ -169,6 +180,14 @@
           penguin-mail = pkgs.callPackage ./packages/penguin-mail { };
           wispr-flow = pkgs.callPackage ./packages/wispr-flow { };
           omnidiff = pkgs.callPackage ./packages/omnidiff { };
+          # Hermes Agent: local aggregate package exposes both the `hermes`
+          # CLI and the `hermes-desktop` Electron app. The granular upstream
+          # outputs are exported too.
+          hermes-agent = pkgs.callPackage ./packages/hermes-agent {
+            hermesFlake = hermes-agent;
+          };
+          hermes-cli = hermes-agent.packages.${system}.default;
+          hermes-desktop = hermes-agent.packages.${system}.desktop;
           onepassword-beta = pkgs.callPackage ./packages/1password {
             _1password-gui = pkgs._1password-gui;
           };

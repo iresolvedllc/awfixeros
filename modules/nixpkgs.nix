@@ -1,8 +1,13 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, hermesAgent, ... }:
 
 {
   nixpkgs.overlays = [
     (final: prev: {
+      hermes-agent = final.callPackage ../packages/hermes-agent {
+        hermesFlake = hermesAgent;
+      };
+      hermes-cli = hermesAgent.packages.${final.stdenv.hostPlatform.system}.default;
+      hermes-desktop = hermesAgent.packages.${final.stdenv.hostPlatform.system}.desktop;
       helium-browser = final.callPackage ../packages/helium { };
       helium-devtools = final.callPackage ../packages/helium-devtools { };
       gloomberb = final.callPackage ../packages/gloomberb { };

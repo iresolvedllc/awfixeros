@@ -17,6 +17,7 @@
       "x-scheme-handler/grokbot" = [ "grok-bot.desktop" ];
       "x-scheme-handler/sand" = [ "grok-bot.desktop" ];
       "x-scheme-handler/wispr-flow" = [ "ai.wispr.Flow.desktop" ];
+      "x-scheme-handler/opencode" = [ "ai.opencode.desktop.desktop" ];
       # Discord deep links.
       "x-scheme-handler/discord" = [ "discord-phoenix.desktop" ];
 
@@ -53,8 +54,10 @@
     ./bun.nix
     ./grok-shebangs.nix
     ./gloomberb.nix
+    ./hermes-agent.nix
     ./grok-build-desktop.nix
     ./grok-bot.nix
+    ./opencode-desktop.nix
     ./kraken.nix
     ./spotifast.nix
     ./penguin-mail.nix

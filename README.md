@@ -46,6 +46,7 @@ A package whose upstream is not a GitHub/npm/apt source can ship an executable `
 - **home-manager**, **sops-nix** — follow nixpkgs
 - **nix-flatpak** — `v0.8.0` (Cohesion on Flathub, Orion GTK beta on its own remote)
 - **mangowm** — NixOS and Home Manager modules. The running compositor is the local fork in `packages/mango`, not this input's package. `nfu` moves this lock; `update-pins.py` leaves it alone because of `# update: skip`
+- **hermes-agent** — [Hermes Agent](https://github.com/NousResearch/hermes-agent) flake, pinned to `v1.0.7` (tag input; `update-pins.py` bumps it). Builds the CLI (`hermes-cli`) and Electron desktop (`hermes-desktop`), combined as `hermes-agent`
 
 ## System modules (`modules/`)
 
@@ -55,7 +56,7 @@ Also imported: Mango, Flatpak, firewall, systemd tweaks, 1Password, Chromium, Ni
 
 ## Home Manager (`home-manager/`)
 
-User-level apps and settings: Mango, Ghostty, Helium, Cursor, Kraken Desktop, Gloomberb, Spotifast, Penguin Mail, Wispr Flow, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
+User-level apps and settings: Mango, Ghostty, Helium, Cursor, Kraken Desktop, Gloomberb, Hermes Agent (CLI + desktop), Spotifast, Penguin Mail, Wispr Flow, git/ssh, zsh, direnv, Bun, keyring, screenshots, plus XDG mime defaults (Helium for web links, OnlyOffice for MS Office formats).
 
 ## Exported packages
 
@@ -70,6 +71,8 @@ nix build .#kraken-desktop
 | `helium-browser` | Helium browser |
 | `helium-devtools` | Python MCP server for debugging Helium (`packages/helium-devtools`, pytest suite included) |
 | `gloomberb` | [Gloomberb](https://github.com/gloom-sh/gloomberb) binary wrapper |
+| `hermes-agent` | Hermes Agent CLI/TUI and Electron desktop app (`hermes` + `hermes-desktop`) |
+| `hermes-cli`, `hermes-desktop` | Granular upstream Hermes Agent CLI and desktop outputs |
 | `discord-canary` | Vanilla Discord Canary (latest Linux x64 build from updates.discord.com) |
 | `discord-phoenix` | Discord Phoenix, the Rust client (latest stable Linux x64 build) |
 | `kraken-desktop` | Kraken Desktop |
